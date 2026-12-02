@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Empathic AI – calm support for students</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#17323b;--mist:#eef4f4;--sea:#2f7f7a;--dusk:#6b63b5;--card:#fff;--line:#cfe0e0;--soft:#dcecea}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Nunito Sans",system-ui,sans-serif;color:var(--ink);background:var(--mist);line-height:1.6}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.2;margin:0 0 .5rem}
+a{color:var(--sea)}
+:focus-visible{outline:3px solid var(--dusk);outline-offset:2px}
+header{padding:3rem 1.25rem 2rem;background:linear-gradient(160deg,#d7ebe8,#e6e3f6);text-align:center}
+header h1{font-size:clamp(2rem,6vw,3.2rem)}
+header p{max-width:34rem;margin:0 auto 1.5rem;font-size:1.1rem}
+.chips{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center}
+.chips a{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:.55rem 1.1rem;text-decoration:none;color:var(--ink);font-weight:700}
+.chips a:hover{background:var(--ink);color:#fff}
+main{max-width:56rem;margin:0 auto;padding:1rem 1.25rem 4rem}
+section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:1.5rem;margin-top:1.25rem}
+section p.lead{margin-top:0;color:#3d5a63}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:10px;padding:.6rem 1.1rem;background:var(--sea);color:#fff;font-weight:700}
+button.ghost{background:var(--soft);color:var(--ink)}
+button:hover{filter:brightness(1.1)}
+.cta{font-size:1.15rem;padding:.85rem 1.8rem;border-radius:999px;background:var(--ink);color:#fff;box-shadow:0 6px 18px rgba(23,50,59,.25);margin:0 0 1.25rem}
+.cta-hint{display:none;margin:-.6rem 0 1.25rem;font-size:.95rem;color:#3d5a63}
+.moods{display:flex;flex-wrap:wrap;gap:.5rem}
+.moods button{background:var(--soft);color:var(--ink);font-size:1rem}
+.moods button[aria-pressed=true]{background:var(--ink);color:#fff}
+#moodReply{margin-top:1rem;padding:1rem;border-radius:12px;background:var(--mist);min-height:3.5rem}
+.breathe{display:flex;flex-direction:column;align-items:center;gap:1rem}
+.orb{width:11rem;height:11rem;border-radius:50%;background:radial-gradient(circle at 35% 30%,#b9b3ee,var(--dusk));display:grid;place-items:center;color:#fff;font-weight:700;font-size:1.15rem;transform:scale(.6);transition:transform 4s ease-in-out}
+.orb.in{transform:scale(1);transition-duration:4s}
+.orb.hold{transform:scale(1)}
+.orb.out{transform:scale(.6);transition-duration:6s}
+.timer{text-align:center}
+.time{font-family:Fraunces,serif;font-size:4rem;font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center}
+.plan-add{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1rem}
+.plan-add input,.plan-add select{padding:.55rem .7rem;border:1px solid var(--line);border-radius:10px;background:#fff}
+.plan-add input{flex:1 1 12rem}
+.week{display:grid;grid-template-columns:repeat(auto-fit,minmax(7.5rem,1fr));gap:.6rem}
+.day{background:var(--mist);border-radius:12px;padding:.6rem;min-height:5rem}
+.day h3{font-size:1rem;font-family:"Nunito Sans",sans-serif}
+.task{display:flex;justify-content:space-between;gap:.3rem;background:#fff;border-radius:8px;padding:.3rem .5rem;margin-top:.35rem;font-size:.9rem}
+.task button{background:none;color:#a33;padding:0 .3rem}
+form label{display:block;margin:.6rem 0 .2rem;font-weight:700}
+form select,form textarea{width:100%;padding:.6rem;border:1px solid var(--line);border-radius:10px;background:#fff}
+.note{font-size:.9rem;color:#3d5a63}
+.tools{display:flex;gap:.5rem;justify-content:center;margin-top:1rem}
+.tools button{background:var(--card);color:var(--ink);border:1px solid var(--line);padding:.35rem .8rem}
+.bars{display:flex;align-items:flex-end;gap:.6rem;height:8rem;margin-top:.8rem}
+.bar{flex:1;text-align:center;font-size:.8rem}
+.bar i{display:block;background:var(--sea);border-radius:6px 6px 0 0;min-height:4px}
+progress{width:100%;height:.8rem;accent-color:var(--sea)}
+.task.done span{text-decoration:line-through;opacity:.6}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:.7rem}
+.cards div{background:var(--mist);border-radius:12px;padding:.8rem}
+.cards h3{font-size:1.05rem}
+#gratList p{margin:.3rem 0}
+:root[data-theme=dark]{--ink:#e6f0f0;--mist:#10201f;--card:#162a29;--line:#2c4645;--soft:#233a39;--sea:#4fb0aa;--dusk:#9a93e0}
+:root[data-theme=dark] header{background:linear-gradient(160deg,#16302e,#201d3a)}
+:root[data-theme=dark] .task,:root[data-theme=dark] .plan-add input,:root[data-theme=dark] .plan-add select{background:#1d3534;color:var(--ink)}
+:root[data-theme=dark] .cta,:root[data-theme=dark] .chips a:hover,:root[data-theme=dark] .moods button[aria-pressed=true]{background:var(--sea);color:#0b1a19}
+footer{text-align:center;padding:1.5rem;font-size:.9rem;color:#3d5a63}
+@media (prefers-reduced-motion:reduce){.orb{transition:none!important}html{scroll-behavior:auto}}
+@media print{header,#checkin,#breathe,#focus,#help,#feedback,#exam,#journal,#study,footer{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Empathic AI</h1>
+  <p>A calm place for students to talk through stress and plan the week. Chat with the assistant in the corner, or try a tool below.</p>
+  <button class="cta" id="startChat" type="button">Start conversation</button>
+  <p class="cta-hint" id="chatHint">Click the chat bubble in the bottom-right corner to begin.</p>
+  <nav class="chips" aria-label="Quick start">
+    <a href="#checkin">I'm stressed</a>
+    <a href="#breathe">Breathe</a>
+    <a href="#focus">Focus timer</a>
+    <a href="#plan">Plan my week</a>
+    <a href="#help">Get help</a>
+    <a href="calendar.html">Study calendar</a>
+  </nav>
+  <div class="tools">
+    <button id="themeBtn" type="button">Dark mode</button>
+    <button id="fontDown" type="button" aria-label="Smaller text">A-</button>
+    <button id="fontUp" type="button" aria-label="Larger text">A+</button>
+  </div>
+</header>
+
+<main>
+  <section id="checkin">
+    <h2>How are you feeling today?</h2>
+    <p class="lead">Pick the one that fits best.</p>
+    <div class="moods" id="moods">
+      <button data-m="great" aria-pressed="false">😄 Great</button>
+      <button data-m="okay" aria-pressed="false">🙂 Okay</button>
+      <button data-m="tired" aria-pressed="false">😴 Tired</button>
+      <button data-m="stressed" aria-pressed="false">😟 Stressed</button>
+      <button data-m="overwhelmed" aria-pressed="false">😣 Overwhelmed</button>
+    </div>
+    <div id="moodReply" aria-live="polite">Your reply will appear here.</div>
+    <h3 style="margin-top:1.2rem">Your week</h3>
+    <div class="bars" id="moodBars"></div>
+    <p class="note" id="moodNote"></p>
+  </section>
+
+  <section id="breathe">
+    <h2>One-minute breathing</h2>
+    <p class="lead">Breathe in for 4, hold for 4, breathe out for 6. Follow the circle.</p>
+    <div class="breathe">
+      <div class="orb" id="orb" aria-live="polite">Ready</div>
+      <button id="breatheBtn">Start breathing</button>
+    </div>
+  </section>
+
+  <section id="focus" class="timer">
+    <h2>Focus timer</h2>
+    <p class="lead">Work for 25 minutes, then rest for 5.</p>
+    <div class="time" id="time" aria-live="off">25:00</div>
+    <p id="mode" class="note">Focus session</p>
+    <div class="row">
+      <button id="tStart">Start</button>
+      <button class="ghost" id="tPause">Pause</button>
+      <button class="ghost" id="tReset">Reset</button>
+      <button class="ghost" id="tSwitch">Switch to break</button>
+      <button class="ghost" id="soundBtn">Calming sound: off</button>
+    </div>
+  </section>
+
+  <section id="plan">
+    <h2>Weekly planner</h2>
+    <p class="lead">Add tasks and deadlines. Your list stays on this device. <a href="calendar.html">Open the academic calendar</a>.</p>
+    <div class="plan-add">
+      <input id="taskText" type="text" placeholder="e.g. Maths test revision" aria-label="Task">
+      <select id="taskDay" aria-label="Day"></select>
+      <button id="addTask">Add task</button>
+    </div>
+    <progress id="prog" value="0" max="1" aria-label="Task progress"></progress>
+    <p class="note" id="progText"></p>
+    <div class="week" id="week"></div>
+    <div class="row" style="margin-top:1rem">
+      <button class="ghost" onclick="track('schedule_printed');window.print()">Print schedule</button>
+      <button class="ghost" id="clearAll">Clear all</button>
+    </div>
+  </section>
+
+  <section id="exam">
+    <h2>Exam countdown</h2>
+    <p class="lead">Pick your exam date to see the days left and a daily study target.</p>
+    <div class="plan-add">
+      <input id="examName" type="text" placeholder="Exam name" aria-label="Exam name">
+      <input id="examDate" type="date" aria-label="Exam date">
+      <input id="examHours" type="number" min="1" placeholder="Study hours needed" aria-label="Study hours still needed">
+      <button id="examSave">Save</button>
+    </div>
+    <p id="examOut" aria-live="polite"></p>
+  </section>
+
+  <section id="journal">
+    <h2>One good thing today</h2>
+    <p class="lead">Write one thing that went well. It stays on this device.</p>
+    <div class="plan-add">
+      <input id="gratText" type="text" placeholder="Today I am glad that..." aria-label="One good thing">
+      <button id="gratSave">Save</button>
+    </div>
+    <div id="gratList"></div>
+  </section>
+
+  <section id="study">
+    <h2>Study methods that work</h2>
+    <div class="cards">
+      <div><h3>Active recall</h3><p>Close the book and write what you remember, then check. Testing yourself beats rereading.</p></div>
+      <div><h3>Spaced repetition</h3><p>Review a topic after 1 day, 3 days and 7 days so it sticks.</p></div>
+      <div><h3>Feynman method</h3><p>Explain the topic in simple words, as if teaching a friend. The gaps show what to revise.</p></div>
+      <div><h3>Sleep and breaks</h3><p>Sleep helps memory. Take a short break after every 25 minutes of study.</p></div>
+    </div>
+  </section>
+
+  <section id="help">
+    <h2>Need to talk to a person?</h2>
+    <p>Empathic AI is a study project, not a therapist or doctor. If things feel heavy, please talk to someone you trust.</p>
+    <ul>
+      <li><strong>School counselor:</strong> <em>add name and room here</em></li>
+      <li><strong>Trusted adult:</strong> a parent, teacher, or family member</li>
+      <li><strong>Immediate student support in India:</strong> call Tele-MANAS at <a href="tel:14416">14416</a> or <a href="tel:18008914416">1800-891-4416</a> (24/7 mental health support) or Manodarpan at <a href="tel:8448440632">8448440632</a> (24/7 emotional support for students).</li>
+    </ul>
+    <p><strong>For any life-threatening emergency, dial <a href="tel:112">112</a>.</strong></p>
+  </section>
+
+  <section id="feedback">
+    <h2>Tell us what you think</h2>
+    <p class="lead">It takes one minute and helps us improve Empathic AI.</p>
+    <p><a class="cta" style="display:inline-block;text-decoration:none;margin:0" href="https://forms.gle/RS28q2dzMqjyQmXe7" target="_blank" rel="noopener">Give feedback</a></p>
+  </section>
+</main>
+
+<footer>Empathic AI is a school project and does not replace professional support.</footer>
+
+<script>
+// ---------- Usage tracking (works once an analytics snippet is added) ----------
+function track(name){
+  try{ if(window.gtag){ gtag("event",name); } }catch(e){}
+  try{ if(window.goatcounter && window.goatcounter.count){ window.goatcounter.count({path:"event/"+name,title:name,event:true}); } }catch(e){}
+}
+
+// ---------- Mood check-in ----------
+var replies={
+ great:"That’s wonderful. Keep the good energy going: plan one small thing you’re looking forward to this week.",
+ okay:"Okay is a fine place to be. A short walk or a glass of water can help you stay steady.",
+ tired:"Rest matters for learning. Try the focus timer with a short session, then take a proper break. Aim for steady sleep tonight.",
+ stressed:"Stress is common, and you’re not alone. Try the breathing exercise, then break your biggest task into one small first step. You can also tell the chat assistant what’s on your mind.",
+ overwhelmed:"That sounds like a lot. Pause for a minute and breathe first. Then write down everything on your mind in the planner and pick just one thing for today. If it still feels too heavy, talk to a trusted adult or your school counselor."
+};
+document.querySelectorAll("#moods button").forEach(function(b){
+  b.addEventListener("click",function(){
+    document.querySelectorAll("#moods button").forEach(function(x){x.setAttribute("aria-pressed","false")});
+    b.setAttribute("aria-pressed","true");
+    document.getElementById("moodReply").textContent=replies[b.dataset.m];
+    track("mood_checkin");moods[dkey(new Date())]=b.dataset.m;try{localStorage.setItem("empathic-moods",JSON.stringify(moods));}catch(e){}drawMoods();openChat();
+  });
+});
+
+// ---------- Breathing ----------
+var orb=document.getElementById("orb"),bb=document.getElementById("breatheBtn"),bTimer=null,running=false;
+function step(phase){
+  if(!running)return;
+  if(phase===0){orb.className="orb in";orb.textContent="Breathe in";bTimer=setTimeout(function(){step(1)},4000);}
+  else if(phase===1){orb.className="orb hold";orb.textContent="Hold";bTimer=setTimeout(function(){step(2)},4000);}
+  else{orb.className="orb out";orb.textContent="Breathe out";bTimer=setTimeout(function(){step(0)},6000);}
+}
+bb.addEventListener("click",function(){
+  running=!running;
+  if(running){bb.textContent="Stop";step(0);track("breathing_started");}
+  else{clearTimeout(bTimer);orb.className="orb";orb.textContent="Ready";bb.textContent="Start breathing";}
+});
+
+// ---------- Focus timer ----------
+var focusMode=true,left=1500,tick=null;
+var tEl=document.getElementById("time"),mEl=document.getElementById("mode");
+function show(){var m=Math.floor(left/60),s=left%60;tEl.textContent=(m<10?"0":"")+m+":"+(s<10?"0":"")+s;document.title=tEl.textContent+" – Empathic AI";}
+function setMode(f){focusMode=f;left=f?1500:300;mEl.textContent=f?"Focus session":"Break time";document.getElementById("tSwitch").textContent=f?"Switch to break":"Switch to focus";show();}
+document.getElementById("tStart").onclick=function(){
+  if(tick)return;
+  track(focusMode?"timer_started_focus":"timer_started_break");
+  tick=setInterval(function(){
+    left--;show();
+    if(left<=0){clearInterval(tick);tick=null;track(focusMode?"timer_completed_focus":"timer_completed_break");alert(focusMode?"Focus session done. Take a 5 minute break.":"Break over. Ready to focus?");setMode(!focusMode);}
+  },1000);
+};
+document.getElementById("tPause").onclick=function(){clearInterval(tick);tick=null;};
+document.getElementById("tReset").onclick=function(){clearInterval(tick);tick=null;setMode(focusMode);};
+document.getElementById("tSwitch").onclick=function(){clearInterval(tick);tick=null;setMode(!focusMode);};
+show();
+
+// ---------- Weekly planner ----------
+var days=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],tasks=[];
+try{tasks=JSON.parse(localStorage.getItem("empathic-tasks")||"[]");}catch(e){tasks=[];}
+var sel=document.getElementById("taskDay");
+days.forEach(function(d,i){var o=document.createElement("option");o.value=i;o.textContent=d;sel.appendChild(o);});
+function save(){try{localStorage.setItem("empathic-tasks",JSON.stringify(tasks));}catch(e){}}
+function render(){
+  var wk=document.getElementById("week");wk.innerHTML="";
+  days.forEach(function(d,i){
+    var col=document.createElement("div");col.className="day";
+    var h=document.createElement("h3");h.textContent=d;col.appendChild(h);
+    tasks.forEach(function(t,idx){
+      if(t.day!==i)return;
+      var r=document.createElement("div");r.className="task";
+      var s=document.createElement("span");s.textContent=t.text;
+      var x=document.createElement("button");x.textContent="×";x.setAttribute("aria-label","Remove "+t.text);
+      x.onclick=function(){tasks.splice(idx,1);save();render();};
+      var c=document.createElement("input");c.type="checkbox";c.checked=!!t.done;c.setAttribute("aria-label","Done: "+t.text);
+      c.onchange=function(){t.done=c.checked;save();render();track(c.checked?"task_done":"task_undone");};
+      if(t.done)r.className="task done";
+      r.appendChild(c);r.appendChild(s);r.appendChild(x);col.appendChild(r);
+    });
+    wk.appendChild(col);
+  });
+  var dn=tasks.filter(function(t){return t.done;}).length,pg=document.getElementById("prog");
+  pg.max=tasks.length||1;pg.value=dn;
+  document.getElementById("progText").textContent=tasks.length?dn+" of "+tasks.length+" tasks done":"No tasks yet.";
+}
+document.getElementById("addTask").onclick=function(){
+  var inp=document.getElementById("taskText"),v=inp.value.trim();
+  if(!v)return;
+  tasks.push({text:v,day:parseInt(sel.value,10)});inp.value="";save();render();track("task_added");
+};
+document.getElementById("taskText").addEventListener("keydown",function(e){if(e.key==="Enter")document.getElementById("addTask").click();});
+document.getElementById("clearAll").onclick=function(){if(confirm("Remove all tasks?")){tasks=[];save();render();}};
+render();
+
+// ---------- Open the chat window (used by mood buttons) ----------
+function chatIsOpen(){
+  var p=document.querySelector(".vdk-edge-panel");
+  return !!(p&&(p.closest(".vdk-edge-open")||(p.offsetHeight>0&&getComputedStyle(p).opacity!=="0")));
+}
+function openChat(){
+  if(chatIsOpen())return;
+  var l=document.querySelector('button[aria-label="Open chat"]')||document.querySelector('[class*="vdk-edge-launcher"]');
+  if(l)l.click();
+}
+
+// ---------- Mood tracker ----------
+var scores={great:5,okay:4,tired:3,stressed:2,overwhelmed:1},emo={great:"\uD83D\uDE04",okay:"\uD83D\uDE42",tired:"\uD83D\uDE34",stressed:"\uD83D\uDE1F",overwhelmed:"\uD83D\uDE23"},moods={};
+try{moods=JSON.parse(localStorage.getItem("empathic-moods")||"{}");}catch(e){moods={};}
+function dkey(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);}
+function drawMoods(){
+  var box=document.getElementById("moodBars"),n=0;box.innerHTML="";
+  for(var i=6;i>=0;i--){
+    var d=new Date();d.setDate(d.getDate()-i);
+    var m=moods[dkey(d)],b=document.createElement("div"),bar=document.createElement("i"),l=document.createElement("span");
+    b.className="bar";bar.style.height=m?scores[m]*18+"px":"4px";bar.style.opacity=m?1:.25;
+    l.textContent=(m?emo[m]+" ":"")+["Su","Mo","Tu","We","Th","Fr","Sa"][d.getDay()];
+    b.appendChild(bar);b.appendChild(l);box.appendChild(b);if(m)n++;
+  }
+  document.getElementById("moodNote").textContent=n?n+" of the last 7 days checked in. Taller bars mean a lighter mood.":"Check in each day to see your week here.";
+}
+drawMoods();
+
+// ---------- Exam countdown ----------
+var ex={};
+try{ex=JSON.parse(localStorage.getItem("empathic-exam")||"{}");}catch(e){ex={};}
+function showExam(){
+  var o=document.getElementById("examOut");
+  if(!ex.date){o.textContent="No exam saved yet.";return;}
+  var d=Math.ceil((new Date(ex.date+"T00:00:00")-new Date(new Date().toDateString()))/864e5),nm=ex.name||"Your exam";
+  o.textContent=d>0?nm+": "+d+" day"+(d===1?"":"s")+" left."+(ex.hours?" About "+(ex.hours/d).toFixed(1)+" hours of study a day.":""):d===0?nm+" is today. You can do this.":nm+": the date has passed.";
+}
+document.getElementById("examName").value=ex.name||"";
+document.getElementById("examDate").value=ex.date||"";
+document.getElementById("examHours").value=ex.hours||"";
+document.getElementById("examSave").onclick=function(){
+  var dt=document.getElementById("examDate").value;
+  if(!dt)return;
+  ex={name:document.getElementById("examName").value.trim(),date:dt,hours:parseFloat(document.getElementById("examHours").value)||0};
+  try{localStorage.setItem("empathic-exam",JSON.stringify(ex));}catch(e){}
+  showExam();track("exam_saved");
+};
+showExam();
+
+// ---------- One good thing journal ----------
+var gr=[];
+try{gr=JSON.parse(localStorage.getItem("empathic-good")||"[]");}catch(e){gr=[];}
+function showGood(){
+  var l=document.getElementById("gratList");l.innerHTML="";
+  gr.slice(-5).reverse().forEach(function(g){var p=document.createElement("p");p.textContent=g.d+": "+g.t;l.appendChild(p);});
+}
+document.getElementById("gratSave").onclick=function(){
+  var i=document.getElementById("gratText"),v=i.value.trim();
+  if(!v)return;
+  gr.push({d:dkey(new Date()),t:v});i.value="";
+  try{localStorage.setItem("empathic-good",JSON.stringify(gr));}catch(e){}
+  showGood();track("journal_entry");
+};
+showGood();
+
+// ---------- Calming sound (soft noise made in the browser) ----------
+var ac=null,snd=null;
+document.getElementById("soundBtn").onclick=function(){
+  var b=this;
+  if(snd){snd.stop();snd=null;b.textContent="Calming sound: off";return;}
+  try{
+    ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    var len=ac.sampleRate*2,buf=ac.createBuffer(1,len,ac.sampleRate),da=buf.getChannelData(0),last=0;
+    for(var i=0;i<len;i++){last=(last+0.02*(Math.random()*2-1))/1.02;da[i]=last*3.5;}
+    snd=ac.createBufferSource();snd.buffer=buf;snd.loop=true;
+    var g=ac.createGain();g.gain.value=0.25;snd.connect(g);g.connect(ac.destination);snd.start();
+    b.textContent="Calming sound: on";track("sound_on");
+  }catch(e){b.textContent="Sound not supported";}
+};
+
+// ---------- Dark mode and text size ----------
+var root=document.documentElement,fs=100;
+try{if(localStorage.getItem("empathic-theme")==="dark")root.setAttribute("data-theme","dark");fs=parseInt(localStorage.getItem("empathic-fs")||"100",10)||100;}catch(e){}
+function applyUI(){
+  root.style.fontSize=fs+"%";
+  document.getElementById("themeBtn").textContent=root.getAttribute("data-theme")==="dark"?"Light mode":"Dark mode";
+  try{localStorage.setItem("empathic-fs",String(fs));localStorage.setItem("empathic-theme",root.getAttribute("data-theme")||"light");}catch(e){}
+}
+document.getElementById("themeBtn").onclick=function(){
+  if(root.getAttribute("data-theme")==="dark")root.removeAttribute("data-theme");else root.setAttribute("data-theme","dark");
+  applyUI();track("theme_toggle");
+};
+document.getElementById("fontUp").onclick=function(){fs=Math.min(140,fs+10);applyUI();};
+document.getElementById("fontDown").onclick=function(){fs=Math.max(80,fs-10);applyUI();};
+applyUI();
+</script>
+
+<!-- GoatCounter analytics -->
+<script data-goatcounter="https://sidecharacter.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>
+
+<!-- Botpress chatbot embed -->
+<link rel="stylesheet" href="https://vdk-viber-runtime-prod.bot.botpress.host/edge/webchat.css" />
+<script src="https://vdk-viber-runtime-prod.bot.botpress.host/edge/webchat.js"></script>
+<script>
+  fetch("https://vdk-viber-runtime-prod.bot.botpress.host/edge/bots/3255b0a1-c2e4-40cb-8218-e06baf2faf74/config")
+    .then((res) => res.json())
+    .then(({ webchat }) =>
+      VdkEdgeWebchat.mount({ ...webchat, mode: "bubble", baseUrl: "https://vdk-viber-runtime-prod.bot.botpress.host", botId: "3255b0a1-c2e4-40cb-8218-e06baf2faf74" })
+    )
+</script>
+
+<!-- Start conversation button: opens the chat bubble -->
+<script>
+document.getElementById("startChat").addEventListener("click",function(){
+  track("chat_start_click");
+  var launcher=document.querySelector('button[aria-label="Open chat"]')||document.querySelector('[class*="vdk-edge-launcher"]')||document.querySelector('[class*="vdk-edge-bubble-btn"]');
+  var hint=document.getElementById("chatHint");
+  if(launcher){if(!chatIsOpen())launcher.click();hint.style.display="none";}
+  else{hint.style.display="block";}
+});
+</script>
+
+<!-- Floating, resizable chat window (desktop). Drag the chat header to move it, drag the top-left corner to resize, double-click the header to reset. -->
+<script>
+(function(){
+  var css=".vdk-edge-header{cursor:grab;touch-action:none;user-select:none}"+
+    ".empathic-dragging .vdk-edge-header{cursor:grabbing}"+
+    ".empathic-resize{position:absolute;top:0;left:0;width:22px;height:22px;cursor:nwse-resize;z-index:60;touch-action:none;opacity:.5}"+
+    ".empathic-resize:hover{opacity:1}"+
+    ".empathic-resize:before{content:'';position:absolute;top:6px;left:6px;width:9px;height:9px;border-top:2px solid currentColor;border-left:2px solid currentColor;border-top-left-radius:3px}"+
+    "@media (max-width:480px){.empathic-resize{display:none}.vdk-edge-header{cursor:default}}";
+  var st=document.createElement("style");st.textContent=css;document.head.appendChild(st);
+
+  var drag=null;
+  function small(){return window.innerWidth<=480;}
+  function put(el,prop,val){el.style.setProperty(prop,val,"important");}
+
+  document.addEventListener("pointerdown",function(e){
+    if(small()||(e.button&&e.button>0)||!e.target.closest)return;
+    var rz=e.target.closest(".empathic-resize");
+    if(rz){
+      var panel=rz.closest(".vdk-edge-panel"),r=panel.getBoundingClientRect();
+      drag={type:"resize",panel:panel,x:e.clientX,y:e.clientY,w:r.width,h:r.height,maxW:r.right-8,maxH:r.bottom-8};
+      e.preventDefault();return;
+    }
+    var head=e.target.closest(".vdk-edge-header");
+    if(!head||e.target.closest("button,a,input,textarea,.vdk-edge-header-menu"))return;
+    var box=head.closest(".vdk-edge-mode-bubble");
+    if(!box)return;
+    var b=box.getBoundingClientRect();
+    drag={type:"move",box:box,x:e.clientX,y:e.clientY,right:window.innerWidth-b.right,bottom:window.innerHeight-b.bottom,w:b.width,h:b.height};
+    box.classList.add("empathic-dragging");
+    e.preventDefault();
+  });
+
+  document.addEventListener("pointermove",function(e){
+    if(!drag)return;
+    var dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+    if(drag.type==="move"){
+      put(drag.box,"right",Math.min(Math.max(0,drag.right-dx),window.innerWidth-drag.w)+"px");
+      put(drag.box,"bottom",Math.min(Math.max(0,drag.bottom-dy),window.innerHeight-drag.h)+"px");
+    }else{
+      put(drag.panel,"width",Math.min(Math.max(300,drag.w-dx),drag.maxW)+"px");
+      put(drag.panel,"height",Math.min(Math.max(380,drag.h-dy),drag.maxH)+"px");
+    }
+  });
+
+  function stop(){
+    if(drag&&drag.box)drag.box.classList.remove("empathic-dragging");
+    drag=null;
+  }
+  document.addEventListener("pointerup",stop);
+  document.addEventListener("pointercancel",stop);
+
+  function reset(){
+    document.querySelectorAll(".vdk-edge-mode-bubble").forEach(function(b){b.style.removeProperty("right");b.style.removeProperty("bottom");});
+    document.querySelectorAll(".vdk-edge-mode-bubble .vdk-edge-panel").forEach(function(p){p.style.removeProperty("width");p.style.removeProperty("height");});
+  }
+  document.addEventListener("dblclick",function(e){
+    if(e.target.closest&&e.target.closest(".vdk-edge-header")&&!e.target.closest("button,a"))reset();
+  });
+  window.addEventListener("resize",reset);
+
+  function addHandle(){
+    document.querySelectorAll(".vdk-edge-mode-bubble .vdk-edge-panel").forEach(function(p){
+      if(!p.querySelector(":scope > .empathic-resize")){
+        var d=document.createElement("div");
+        d.className="empathic-resize";d.title="Drag to resize";d.setAttribute("aria-hidden","true");
+        p.appendChild(d);
+      }
+    });
+  }
+  new MutationObserver(addHandle).observe(document.body,{childList:true,subtree:true});
+  addHandle();
+})();
+</script>
+
+</body>
+</html>

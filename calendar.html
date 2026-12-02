@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Academic Calendar – Empathic AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#17323b;--mist:#eef4f4;--sea:#2f7f7a;--card:#fff;--line:#cfe0e0;--soft:#dcecea;--dusk:#6b63b5}
+:root[data-theme=dark]{--ink:#e6f0f0;--mist:#10201f;--card:#162a29;--line:#2c4645;--soft:#233a39;--sea:#4fb0aa;--dusk:#9a93e0}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Nunito Sans",system-ui,sans-serif;color:var(--ink);background:var(--mist);line-height:1.5}
+h1,h2{font-family:Fraunces,Georgia,serif;margin:0}
+a{color:var(--sea)}
+:focus-visible{outline:3px solid var(--dusk);outline-offset:2px}
+header{padding:1.5rem 1.25rem;text-align:center;background:linear-gradient(160deg,#d7ebe8,#e6e3f6)}
+:root[data-theme=dark] header{background:linear-gradient(160deg,#16302e,#201d3a)}
+header p{margin:.3rem 0 0}
+.yr{display:flex;gap:.6rem;justify-content:center;align-items:center;margin-top:1rem;flex-wrap:wrap}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:.5rem 1rem;background:var(--sea);color:#fff;font-weight:700}
+:root[data-theme=dark] button{color:#0b1a19}
+button.ghost{background:var(--soft);color:var(--ink)}
+#year{width:6.5rem;font:inherit;font-weight:700;font-size:1.3rem;text-align:center;padding:.3rem;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+main{max-width:70rem;margin:0 auto;padding:1rem 1.25rem 3rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:1rem}
+.m{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:.8rem}
+.m h2{font-size:1.1rem;text-align:center;margin-bottom:.4rem}
+.d{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;font-size:.85rem}
+.d b{font-size:.7rem;opacity:.7}
+.d button{padding:.3rem 0;background:none;color:var(--ink);font-weight:400;border-radius:8px}
+.d button:hover{background:var(--soft)}
+.d .we{color:var(--dusk)}
+.d .td{background:var(--sea);color:#fff;font-weight:700}
+.d .nt{box-shadow:inset 0 0 0 2px var(--dusk);font-weight:700}
+.notes{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:1rem 1.25rem;margin-top:1rem}
+.legend{font-size:.9rem;margin:.8rem 0 0;text-align:center}
+@media print{header .yr,.back,.noprint{display:none}.grid{grid-template-columns:repeat(4,1fr)}body{background:#fff}}
+</style>
+<script data-goatcounter="https://sidecharacter.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<header>
+  <p class="back"><a href="index.html">&larr; Back to Empathic AI</a></p>
+  <h1>Academic planning calendar</h1>
+  <p id="sub">All 12 months on one page</p>
+  <div class="yr">
+    <button class="ghost" id="prev" type="button" aria-label="Previous year">&larr;</button>
+    <input id="year" type="number" min="1900" max="2200" aria-label="Year">
+    <button class="ghost" id="next" type="button" aria-label="Next year">&rarr;</button>
+    <button id="today" type="button">This year</button>
+    <button class="ghost" id="print" type="button">Print</button>
+  </div>
+  <p class="legend noprint">Tap any date to add a note such as an exam, deadline or holiday. Notes stay on this device.</p>
+</header>
+<main>
+  <div class="grid" id="grid"></div>
+  <section class="notes">
+    <h2 id="listTitle"></h2>
+    <ul id="list"></ul>
+  </section>
+</main>
+<script>
+var MN=["January","February","March","April","May","June","July","August","September","October","November","December"];
+var DN=["Su","Mo","Tu","We","Th","Fr","Sa"];
+var nowYear=new Date().getFullYear(),year=nowYear,notes={};
+try{
+  notes=JSON.parse(localStorage.getItem("empathic-cal")||"{}");
+  if(localStorage.getItem("empathic-theme")==="dark")document.documentElement.setAttribute("data-theme","dark");
+  var f=parseInt(localStorage.getItem("empathic-fs")||"100",10);
+  if(f)document.documentElement.style.fontSize=f+"%";
+}catch(e){notes={};}
+function pad(n){return ("0"+n).slice(-2);}
+function store(){try{localStorage.setItem("empathic-cal",JSON.stringify(notes));}catch(e){}}
+function draw(){
+  document.getElementById("year").value=year;
+  document.title="Academic Calendar "+year+" – Empathic AI";
+  document.getElementById("sub").textContent="All 12 months of "+year+" on one page";
+  var g=document.getElementById("grid"),t=new Date();
+  var tk=t.getFullYear()+"-"+pad(t.getMonth()+1)+"-"+pad(t.getDate());
+  g.innerHTML="";
+  for(var m=0;m<12;m++){
+    var c=document.createElement("div"),h=document.createElement("h2"),d=document.createElement("div");
+    c.className="m";h.textContent=MN[m];c.appendChild(h);d.className="d";
+    DN.forEach(function(x){var hd=document.createElement("b");hd.textContent=x;d.appendChild(hd);});
+    var first=new Date(year,m,1).getDay(),days=new Date(year,m+1,0).getDate();
+    for(var i=0;i<first;i++)d.appendChild(document.createElement("span"));
+    for(var k=1;k<=days;k++){
+      var key=year+"-"+pad(m+1)+"-"+pad(k),b=document.createElement("button"),wd=new Date(year,m,k).getDay();
+      b.type="button";b.textContent=k;b.className=(wd===0||wd===6)?"we":"";
+      if(key===tk)b.className+=" td";
+      if(notes[key]){b.className+=" nt";b.title=notes[key];}
+      b.setAttribute("aria-label",MN[m]+" "+k+", "+year+(notes[key]?". Note: "+notes[key]:""));
+      b.onclick=(function(key){return function(){
+        var v=prompt("Note for "+key+" (leave empty to remove):",notes[key]||"");
+        if(v===null)return;
+        v=v.trim();
+        if(v)notes[key]=v;else delete notes[key];
+        store();draw();
+      };})(key);
+      d.appendChild(b);
+    }
+    c.appendChild(d);g.appendChild(c);
+  }
+  var l=document.getElementById("list");l.innerHTML="";
+  var ks=Object.keys(notes).filter(function(k){return k.indexOf(year+"-")===0;}).sort();
+  document.getElementById("listTitle").textContent=ks.length?"Your marked dates in "+year:"No notes yet for "+year;
+  ks.forEach(function(k){var li=document.createElement("li");li.textContent=k+": "+notes[k];l.appendChild(li);});
+}
+function setYear(y){if(y>=1900&&y<=2200){year=y;draw();}}
+document.getElementById("prev").onclick=function(){setYear(year-1);};
+document.getElementById("next").onclick=function(){setYear(year+1);};
+document.getElementById("today").onclick=function(){setYear(nowYear);};
+document.getElementById("print").onclick=function(){window.print();};
+document.getElementById("year").addEventListener("change",function(){setYear(parseInt(this.value,10));draw();});
+draw();
+</script>
+</body>
+</html>
