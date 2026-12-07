@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About, privacy and tips – Empathic AI</title>
+<style>
+:root{--ink:#17323b;--mist:#eef4f4;--sea:#2f7f7a;--card:#fff;--line:#cfe0e0}
+:root[data-theme=dark]{--ink:#e6f0f0;--mist:#10201f;--card:#162a29;--line:#2c4645;--sea:#4fb0aa}
+body{margin:0;font-family:system-ui,"Nunito Sans",sans-serif;color:var(--ink);background:var(--mist);line-height:1.65}
+main{max-width:44rem;margin:0 auto;padding:1.5rem 1.25rem 3rem}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:1.2rem 1.4rem;margin-top:1rem}
+h1,h2{font-family:Georgia,serif;margin:.2rem 0 .5rem}
+a{color:var(--sea)}
+</style>
+<script data-goatcounter="https://sidecharacter.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<main>
+  <p><a href="index.html">&larr; Back to Empathic AI</a></p>
+  <h1>About Empathic AI</h1>
+  <section>
+    <h2>Why it exists</h2>
+    <p>Many students feel stress about exams and time, and a counsellor is not always available when they need to talk. Empathic AI is a free school project that offers a first step: a friendly AI chat, calming exercises and simple planning tools. It does not replace teachers, parents or counsellors.</p>
+    <h2>How it works</h2>
+    <p>The chat uses a ready-made AI language model, which was trained by others, together with instructions written for this project. The other tools (breathing, timer, planner, calendar, mood chart, study log) are ordinary programs with fixed rules.</p>
+    <h2>Limits</h2>
+    <p>The AI can make mistakes and is not a therapist or doctor. If you feel unsafe or very low, talk to a trusted adult or your school counsellor. In India you can call Tele-MANAS on 14416 or 1800-891-4416, Manodarpan on 8448440632, or dial 112 in an emergency.</p>
+  </section>
+  <section>
+    <h2>Privacy</h2>
+    <ul>
+      <li>Moods, planner tasks, exam dates, journal entries, study logs, habits and calendar notes are saved only in your own browser. We cannot see them. Clearing your browser data removes them.</li>
+      <li>What you type to the chatbot is processed by the chatbot platform and its AI provider, so please do not share your full name, address, phone number or school details in chat.</li>
+      <li>We count how often each tool is used, without recording what you type. Feedback in the Google Form is only what you choose to write.</li>
+    </ul>
+  </section>
+  <section>
+    <h2>Tips for teachers and parents</h2>
+    <ul>
+      <li>Watch for changes: poor sleep, withdrawal, irritability, falling marks or avoiding school.</li>
+      <li>Ask open, calm questions such as "How have things been feeling lately?" and listen without rushing to fix.</li>
+      <li>Help break big tasks into small steps and protect time for sleep, meals and breaks, especially before exams.</li>
+      <li>Praise effort and progress, not only marks.</li>
+      <li>Involve the school counsellor early if worry lasts more than a couple of weeks or the student talks about hurting themselves.</li>
+    </ul>
+  </section>
+</main>
+<script>
+try{
+  if(localStorage.getItem("empathic-theme")==="dark")document.documentElement.setAttribute("data-theme","dark");
+  var f=parseInt(localStorage.getItem("empathic-fs")||"100",10);
+  if(f)document.documentElement.style.fontSize=f+"%";
+}catch(e){}
+</script>
+</body>
+</html>

@@ -67,9 +67,12 @@ progress{width:100%;height:.8rem;accent-color:var(--sea)}
 :root[data-theme=dark] header{background:linear-gradient(160deg,#16302e,#201d3a)}
 :root[data-theme=dark] .task,:root[data-theme=dark] .plan-add input,:root[data-theme=dark] .plan-add select{background:#1d3534;color:var(--ink)}
 :root[data-theme=dark] .cta,:root[data-theme=dark] .chips a:hover,:root[data-theme=dark] .moods button[aria-pressed=true]{background:var(--sea);color:#0b1a19}
+.badges span{display:inline-block;background:var(--soft);border-radius:999px;padding:.2rem .8rem;margin:.2rem}
+.chk label{display:block;margin:.35rem 0}
+#gText{font-size:1.2rem;min-height:3rem}
 footer{text-align:center;padding:1.5rem;font-size:.9rem;color:#3d5a63}
 @media (prefers-reduced-motion:reduce){.orb{transition:none!important}html{scroll-behavior:auto}}
-@media print{header,#checkin,#breathe,#focus,#help,#feedback,#exam,#journal,#study,footer{display:none}}
+@media print{header,#checkin,#breathe,#focus,#help,#feedback,#ground,#studylog,#habits,#checklist,#exam,#journal,#study,footer{display:none}}
 </style>
 </head>
 <body>
@@ -182,6 +185,50 @@ footer{text-align:center;padding:1.5rem;font-size:.9rem;color:#3d5a63}
     </div>
   </section>
 
+  <section id="ground">
+    <h2>5-4-3-2-1 grounding</h2>
+    <p class="lead">A quick way to calm panic by noticing the world around you.</p>
+    <p id="gText" aria-live="polite">Press the button to begin.</p>
+    <button id="gNext" type="button">Next step</button>
+  </section>
+
+  <section id="studylog">
+    <h2>Study time log</h2>
+    <p class="lead">Record each study session. It stays on this device.</p>
+    <div class="plan-add">
+      <input id="slMin" type="number" min="1" placeholder="Minutes studied" aria-label="Minutes studied">
+      <button id="slAdd">Add</button>
+    </div>
+    <div class="bars" id="studyBars"></div>
+    <p class="note" id="studyNote"></p>
+  </section>
+
+  <section id="habits">
+    <h2>Daily habits</h2>
+    <p class="lead">Tick what you did today.</p>
+    <div class="chk" id="habitList">
+      <label><input type="checkbox" name="sleep"> I slept well</label>
+      <label><input type="checkbox" name="water"> I drank enough water</label>
+      <label><input type="checkbox" name="break"> I took a proper break</label>
+      <label><input type="checkbox" name="move"> I moved my body</label>
+    </div>
+    <p class="note" id="streakNote"></p>
+    <div class="badges" id="badges"></div>
+  </section>
+
+  <section id="checklist">
+    <h2>Exam-day checklist</h2>
+    <div class="chk" id="examDay">
+      <label><input type="checkbox" name="a"> Admit card or ID</label>
+      <label><input type="checkbox" name="b"> Pens, pencils and stationery</label>
+      <label><input type="checkbox" name="c"> Water bottle</label>
+      <label><input type="checkbox" name="d"> Light breakfast</label>
+      <label><input type="checkbox" name="e"> Route and reporting time checked</label>
+      <label><input type="checkbox" name="f"> A good night's sleep</label>
+    </div>
+    <p><button class="ghost" id="ckReset" type="button">Reset checklist</button></p>
+  </section>
+
   <section id="help">
     <h2>Need to talk to a person?</h2>
     <p>Empathic AI is a study project, not a therapist or doctor. If things feel heavy, please talk to someone you trust.</p>
@@ -200,7 +247,7 @@ footer{text-align:center;padding:1.5rem;font-size:.9rem;color:#3d5a63}
   </section>
 </main>
 
-<footer>Empathic AI is a school project and does not replace professional support.</footer>
+<footer>Empathic AI is a school project and does not replace professional support.<br><a href="about.html">About, privacy and tips for teachers and parents</a></footer>
 
 <script>
 // ---------- Usage tracking (works once an analytics snippet is added) ----------
@@ -222,7 +269,7 @@ document.querySelectorAll("#moods button").forEach(function(b){
     document.querySelectorAll("#moods button").forEach(function(x){x.setAttribute("aria-pressed","false")});
     b.setAttribute("aria-pressed","true");
     document.getElementById("moodReply").textContent=replies[b.dataset.m];
-    track("mood_checkin");moods[dkey(new Date())]=b.dataset.m;try{localStorage.setItem("empathic-moods",JSON.stringify(moods));}catch(e){}drawMoods();openChat();
+    track("mood_checkin");moods[dkey(new Date())]=b.dataset.m;try{localStorage.setItem("empathic-moods",JSON.stringify(moods));}catch(e){}drawMoods();drawBadges();openChat();
   });
 });
 
@@ -250,7 +297,7 @@ document.getElementById("tStart").onclick=function(){
   track(focusMode?"timer_started_focus":"timer_started_break");
   tick=setInterval(function(){
     left--;show();
-    if(left<=0){clearInterval(tick);tick=null;track(focusMode?"timer_completed_focus":"timer_completed_break");alert(focusMode?"Focus session done. Take a 5 minute break.":"Break over. Ready to focus?");setMode(!focusMode);}
+    if(left<=0){clearInterval(tick);tick=null;track(focusMode?"timer_completed_focus":"timer_completed_break");if(focusMode)bumpFocus();alert(focusMode?"Focus session done. Take a 5 minute break.":"Break over. Ready to focus?");setMode(!focusMode);}
   },1000);
 };
 document.getElementById("tPause").onclick=function(){clearInterval(tick);tick=null;};
@@ -276,7 +323,7 @@ function render(){
       var x=document.createElement("button");x.textContent="×";x.setAttribute("aria-label","Remove "+t.text);
       x.onclick=function(){tasks.splice(idx,1);save();render();};
       var c=document.createElement("input");c.type="checkbox";c.checked=!!t.done;c.setAttribute("aria-label","Done: "+t.text);
-      c.onchange=function(){t.done=c.checked;save();render();track(c.checked?"task_done":"task_undone");};
+      c.onchange=function(){t.done=c.checked;save();render();drawBadges();track(c.checked?"task_done":"task_undone");};
       if(t.done)r.className="task done";
       r.appendChild(c);r.appendChild(s);r.appendChild(x);col.appendChild(r);
     });
@@ -390,6 +437,61 @@ document.getElementById("themeBtn").onclick=function(){
 document.getElementById("fontUp").onclick=function(){fs=Math.min(140,fs+10);applyUI();};
 document.getElementById("fontDown").onclick=function(){fs=Math.max(80,fs-10);applyUI();};
 applyUI();
+
+// ---------- Grounding ----------
+var gs=["Name 5 things you can see.","Name 4 things you can touch.","Name 3 things you can hear.","Name 2 things you can smell.","Name 1 thing you can taste. Then take one slow breath.","Well done. Notice how your body feels now."],gi=-1;
+document.getElementById("gNext").onclick=function(){gi=(gi+1)%gs.length;document.getElementById("gText").textContent=gs[gi];if(gi===0)track("grounding_started");};
+
+// ---------- Study time log ----------
+var sl=[];
+try{sl=JSON.parse(localStorage.getItem("empathic-study")||"[]");}catch(e){sl=[];}
+function drawStudy(){
+  var box=document.getElementById("studyBars"),mx=1,tot=0,v=[];box.innerHTML="";
+  for(var i=6;i>=0;i--){var d=new Date();d.setDate(d.getDate()-i);var k=dkey(d),m=0;sl.forEach(function(e){if(e.d===k)m+=e.m;});v.push([d,m]);mx=Math.max(mx,m);tot+=m;}
+  v.forEach(function(x){var b=document.createElement("div"),bar=document.createElement("i"),l=document.createElement("span");b.className="bar";bar.style.height=Math.round(x[1]/mx*90)+"px";l.textContent=["Su","Mo","Tu","We","Th","Fr","Sa"][x[0].getDay()];b.appendChild(bar);b.appendChild(l);box.appendChild(b);});
+  document.getElementById("studyNote").textContent=tot?"You studied "+Math.round(tot/6)/10+" hours in the last 7 days.":"Log a session to see your week.";
+}
+document.getElementById("slAdd").onclick=function(){
+  var i=document.getElementById("slMin"),n=parseInt(i.value,10);
+  if(!n||n<1)return;
+  sl.push({d:dkey(new Date()),m:n});i.value="";
+  try{localStorage.setItem("empathic-study",JSON.stringify(sl));}catch(e){}
+  drawStudy();track("study_logged");
+};
+drawStudy();
+
+// ---------- Daily habits, streak and badges ----------
+var hb={},td=dkey(new Date());
+try{hb=JSON.parse(localStorage.getItem("empathic-habits")||"{}");}catch(e){hb={};}
+hb[td]=hb[td]||{};
+document.querySelectorAll("#habitList input").forEach(function(c){
+  c.checked=!!hb[td][c.name];
+  c.onchange=function(){hb[td][c.name]=c.checked;try{localStorage.setItem("empathic-habits",JSON.stringify(hb));}catch(e){}track("habit_tick");};
+});
+function streak(){var n=0,d=new Date();if(!moods[dkey(d)])d.setDate(d.getDate()-1);while(moods[dkey(d)]){n++;d.setDate(d.getDate()-1);}return n;}
+function focusCount(){try{return parseInt(localStorage.getItem("empathic-focus")||"0",10)||0;}catch(e){return 0;}}
+function bumpFocus(){try{localStorage.setItem("empathic-focus",String(focusCount()+1));}catch(e){}drawBadges();}
+function drawBadges(){
+  var b=[],s=streak(),f=focusCount(),dn=tasks.filter(function(t){return t.done;}).length,box=document.getElementById("badges");
+  if(s>=3)b.push("3-day check-in streak");if(s>=7)b.push("7-day check-in streak");
+  if(f>=1)b.push("First focus session");if(f>=5)b.push("5 focus sessions");if(dn>=5)b.push("5 tasks done");
+  box.textContent="";
+  (b.length?b:["Check in daily to earn badges"]).forEach(function(x){var sp=document.createElement("span");sp.textContent=x;box.appendChild(sp);});
+  document.getElementById("streakNote").textContent="Current check-in streak: "+s+" day"+(s===1?"":"s");
+}
+drawBadges();
+
+// ---------- Exam-day checklist ----------
+var ck={};
+try{ck=JSON.parse(localStorage.getItem("empathic-check")||"{}");}catch(e){ck={};}
+document.querySelectorAll("#examDay input").forEach(function(c){
+  c.checked=!!ck[c.name];
+  c.onchange=function(){ck[c.name]=c.checked;try{localStorage.setItem("empathic-check",JSON.stringify(ck));}catch(e){}};
+});
+document.getElementById("ckReset").onclick=function(){
+  ck={};try{localStorage.removeItem("empathic-check");}catch(e){}
+  document.querySelectorAll("#examDay input").forEach(function(c){c.checked=false;});
+};
 </script>
 
 <!-- GoatCounter analytics -->
